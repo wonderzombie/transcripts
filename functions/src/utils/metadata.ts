@@ -1,5 +1,5 @@
 import { getCategoryPublicDb } from 'utils/firebase';
-import { getVideo } from "../youtube";
+import { getVideoNewClient } from "../youtube";
 import { parseISO } from 'date-fns';
 
 import type { CategoryId, VideoId, VideoMetadata } from 'common/params';
@@ -61,20 +61,8 @@ function getPublishDate(videoInfo) {
   return new Date(dateString);
 }
 
-async function getVideoWithRetry(videoId) {
-  let videoInfo = await getVideo(videoId);
-  let count = 0;
-  while (count < 3 && videoInfo.basic_info.title === undefined) {
-    count++;
-    // Sometimes there's a race condition here. Wait 250ms and then scrap again.
-    await (new Promise(resolve => setTimeout(resolve, 500)));
-    videoInfo = await getVideo(videoId);
-  }
-  return videoInfo;
-}
-
 export async function scrapeMetadata(videoId : VideoId) : Promise<StoredMetadata> {
-  const videoInfo = await getVideoWithRetry(videoId);
+  const videoInfo = await getVideoNewClient(videoId);
   console.log(videoInfo.basic_info);
   const metadata = {
     video_id: videoId,

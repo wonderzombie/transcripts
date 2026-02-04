@@ -80,13 +80,15 @@ async function rescrapeMetadata(req, res) {
 
   const oldMetadata = await getMetadataForVideo(category, videoId);
   if (!oldMetadata) {
-    return res.status(404).send(makeResponseJson(false, `Could not find ${videoId} in ${category}`));
+    // return res.status(404).send(makeResponseJson(false, `Could not find ${videoId} in ${category}`));
+    console.warn(`No existing metadata for ${category} ${videoId}, proceeding to scrape new metadata.`);
   }
 
   const newMetadata = await scrapeMetadata(videoId);
 
-  console.log(`Redoing metadata for ${category} ${videoId}, ${newMetadata.title} ${newMetadata.publish_date}`)
-  await unindexMetadata(category, oldMetadata)
+  if (oldMetadata) {
+    await unindexMetadata(category, oldMetadata)
+  }
   await setMetadata(category, newMetadata)
   return res.status(200).send(makeResponseJson(true, "ok", {oldMetadata, newMetadata}));
 }
